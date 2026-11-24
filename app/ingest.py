@@ -3,7 +3,8 @@ def load_text(path: str) -> str:
         content = file.read()
     return content
 
-def chunk_text(text: str, chunk_size: int =150, overlap: int =30) -> list[str]:
+# chunk_size: int =150, overlap: int =30
+def chunk_text(text: str, chunk_size: int =40, overlap: int =8) -> list[str]:
     if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
         raise ValueError("Invalid chunk_size or overlap")
 
