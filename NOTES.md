@@ -27,3 +27,27 @@ uv run uvicorn app.main:app --reload
 uv run python app/main.py
 
 # Runs the Python file directly and executes the main() function, but does not start the FastAPI server.
+
+Ollama is an open-source tool that allows you to run AI language models locally on your own computer instead of depending on cloud services like ChatGPT or Gemini.
+
+Normally, when you use ChatGPT:
+- You send a question to ChatGPT.
+- The question goes to a remote server.
+- The AI processes it and returns an answer.
+
+With Ollama:
+- You download an AI model to your computer.
+- The model runs locally.
+- You send questions directly to that model.
+- You receive answers without requiring an external AI API.
+
+models supported by Ollama
+- Llama: Developed by Meta
+- Gemma: Developed by Google
+- Mistral: Developed by Mistral AI
+
+brew services start ollama
+ollama pull qwen2.5:3b    # qwen2.5:3b in Ollama
+ollama run qwen2.5:3b "Say hi"
+uv add httpx  
+# HTTPX is a Python library used to send HTTP requests to other applications, APIs, and servers.
