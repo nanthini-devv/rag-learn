@@ -51,3 +51,28 @@ ollama pull qwen2.5:3b    # qwen2.5:3b in Ollama
 ollama run qwen2.5:3b "Say hi"
 uv add httpx  
 # HTTPX is a Python library used to send HTTP requests to other applications, APIs, and servers.
+
+FastAPI uses python-multipart to parse files uploaded through multipart/form-data.
+- When you upload a file from a frontend (React, HTML form, Postman), the request usually uses:
+Content-Type: multipart/form-data
+
+This format allows you to send multiple types of data in a single HTTP request, such as:
+- Images or PDF files.
+- Text fields like username and email.
+- Other form data.
+
+python-multipart acts as a parser that:
+- Reads the incoming multipart request.
+- Identifies individual form fields.
+- Extracts uploaded files.
+
+from pathlib import Path
+- pathlib is a built-in Python module used to work with file and directory paths.
+- Path helps create, read, check, and manage file paths.
+- It works across different operating systems (Windows, Linux, macOS).
+
+It gives you:
+- file.filename → Original filename.
+- file.content_type → MIME type.
+- file.file → Underlying file object.
+- file.file.read() → Reads file contents as bytes.

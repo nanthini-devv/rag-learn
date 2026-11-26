@@ -19,9 +19,9 @@ def chunk_text(text: str, chunk_size: int =40, overlap: int =8) -> list[str]:
             break
     return chunks
 
-def create_chunks(chunks: list[str]) -> list[dict]:
+def create_chunks(chunks: list[str], filename: str) -> list[dict]:
     result = []
     for idx, chunk in enumerate(chunks):
-        chunk_dict = {"id": idx, "text": chunk}
+        chunk_dict = {"id": f"{filename}:{idx}", "filename": filename, "text": chunk}
         result.append(chunk_dict)
     return result
