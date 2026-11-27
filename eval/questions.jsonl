@@ -1,0 +1,14 @@
+{"question": "What file format does Zorblax use?", "expected": ".zbx"}
+{"question": "Who released the Zorblax module?", "expected": "Meridian team"}
+{"question": "How do administrators turn on Zorblax compression?", "expected": "compress_logs=True"}
+{"question": "What does Zorblax use to find repeated patterns in logs?", "expected": "Frindle index"}
+{"question": "What are Python generators?", "expected": "yield"}
+{"question": "What is the difference between lists and tuples?", "expected": "whereas a tuple is immutable"}
+{"question": "How should I check whether a value is None?", "expected": "check for None"}
+{"question": "How can I duplicate a nested structure so changes don't affect the original?", "expected": "deep copy recursively"}
+{"question": "Which block runs whether or not an error happened, for cleanup?", "expected": "finally block"}
+{"question": "How do I write a small anonymous function?", "expected": "small anonymous function"}
+{"question": "Why does my function's default list keep old values between calls?", "expected": "Mutable default arguments can retain"}
+{"question": "How do I make sure a file gets closed automatically?", "expected": "with statement ensures"}
+{"question": "What is the capital of France?", "expected": null}
+{"question": "How do closures work in JavaScript?", "expected": null}
