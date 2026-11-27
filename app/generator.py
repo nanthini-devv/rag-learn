@@ -5,6 +5,9 @@ LLM_MODEL = "qwen2.5:3b"
 OLLAMA_URL = "http://localhost:11434/api/generate"
 TIMEOUT = 120
 
+class LLMUnavailableError(RuntimeError):
+    pass
+
 def llm(prompt:str) -> str:
     payload = {"model": LLM_MODEL, 
         "prompt": prompt, 
@@ -17,10 +20,8 @@ def llm(prompt:str) -> str:
         response.raise_for_status()
         data = response.json()
         return data["response"]
-    except httpx.ConnectError as e:
-        raise RuntimeError("Cannot connect to Ollama!") from e
-    except httpx.HTTPStatusError as e:
-        raise RuntimeError(f"Ollama returned HTTP {e.response.status_code}") from e
+    except httpx.HTTPError as e:
+        raise LLMUnavailableError("Ollama is unavailable") from e
 
 def build_prompt(question:str, chunks:list[dict]) -> str:
     rules = textwrap.dedent(""" 

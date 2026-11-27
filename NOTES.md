@@ -76,3 +76,11 @@ It gives you:
 - file.content_type → MIME type.
 - file.file → Underlying file object.
 - file.file.read() → Reads file contents as bytes.
+
+RuntimeError is the parent exception. LLMUnavailableError is your specialized child exception.
+
+This allows your application to distinguish Ollama failures from other programming errors.
+
+APIRouter allows us to define endpoints separately from main.py and register them later using app.include_router().
+
+response model defines the exact structure, data types, and fields that an API endpoint sends back to the client. 
