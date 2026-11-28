@@ -111,8 +111,9 @@ collection is where your documents and embeddings are stored.
 query() searches that collection for similar embeddings
 
 # VectorStore
-1. PersistentClient() saves data on disk
+1. PersistentClient() saves data on disk, directly accesses the database.
 2. EphemeralClient() stores data temporarily in memory.
+3. HttpClient: communicates with the database through HTTP.
 
 # Chromolite
 Chromolite 0.1.5 requires Python 3.14 or higher, while your RAG project uses Python 3.11.13.
@@ -138,3 +139,31 @@ uv run chromadb-admin --chromadb-url http://localhost:8000 --port 3434
 ChromaDB Admin      FastAPI
     3434              8001
 View database      RAG application
+
+# URLs
+
+Application	        URL
+ChromaDB	    localhost:8000
+FastAPI Swagger	localhost:8001/docs
+ChromaDB Admin	localhost:3434
+
+.DS_Store ("Desktop Services Store")
+
+It remembers how you like to view that folder:
+- icon positions
+- list view or icon view
+- the sort order and column widths
+- the window size and background
+
+Neither your code nor Python nor git needs it. Only Finder uses it.
+
+# PersistentClient to HttpClient
+Chroma doesn't support two processes opening the same storage folder. The Chroma server (used by the Admin UI) already opens storage/chroma, so FastAPI must not open it too.
+
+- PersistentClient: FastAPI opens storage/chroma itself (embedded, inside the app's own process).
+- HttpClient: the Chroma server owns storage/chroma; FastAPI and the Admin UI talk to it over HTTP. The data is still on disk, in the same folder.
+
+Requirement                                        Recommended                        
+Simple local project, one process                PersistentClient
+Admin UI, multiple app workers, Docker or prod   HttpClient (client/server)
+Tests and the eval                               EphemeralClient (in memory, thrown away)
