@@ -14,6 +14,7 @@ reported so you can see what "nothing relevant" looks like.
 import argparse
 import json
 from pathlib import Path
+import chromadb
 
 from app.embeddings import embed
 from app.ingest import ALLOWED_EXTENSIONS, chunk_text, create_chunks, extract_pages
@@ -33,7 +34,9 @@ def load_questions(path: Path) -> list[dict]:
 
 def build_store(chunk_size: int, overlap: int) -> VectorStore:
     """Same steps as POST /documents, for every .txt/.md/.pdf file in data/."""
-    store = VectorStore()
+    # Unique name per config: EphemeralClients in one process can share memory,
+    # so a reused name would mix in chunks from an earlier build.
+    store = VectorStore(chromadb.EphemeralClient(), name=f"eval_{chunk_size}_{overlap}")
     for path in sorted(DATA_DIR.iterdir()):
         if path.suffix.lower() not in ALLOWED_EXTENSIONS:
             continue
@@ -87,7 +90,7 @@ def main() -> None:
     report = evaluate(store, load_questions(QUESTIONS_FILE), args.top_k)
 
     print(f"\nchunk_size={args.chunk_size} overlap={args.overlap} "
-          f"top_k={args.top_k} chunks={len(store.chunks)}\n")
+          f"top_k={args.top_k} chunks={store.count()}\n")
     print(f"{'result':<10} {'score':>6} {'gap':>6}  question")
     for r in report["rows"]:
         if not r["expected"]:

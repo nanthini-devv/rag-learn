@@ -6,6 +6,9 @@ uv --version
 uv init
 uv add fastapi "uvicorn[standard]"
 uv sync
+
+uv add chromadb
+
 # uv sync is similar to running bundle install in Ruby on Rails.
 It synchronizes your Python virtual environment with the dependencies declared in pyproject.toml and uv.lock.
 What happens when you execute uv sync?
@@ -99,3 +102,39 @@ PdfReader – reads the PDF content.
 
 **Note**
 extract_text() may return None when no text is extracted, whereas decode() either returns a string or raises an exception. That's why PDF extraction needs to account for None, but TXT decoding doesn't.
+
+# ChromaDB
+collection.query() is a built-in method provided by ChromaDB.
+
+collection is where your documents and embeddings are stored.
+
+query() searches that collection for similar embeddings
+
+# VectorStore
+1. PersistentClient() saves data on disk
+2. EphemeralClient() stores data temporarily in memory.
+
+# Chromolite
+Chromolite 0.1.5 requires Python 3.14 or higher, while your RAG project uses Python 3.11.13.
+uv pip install chromolite   
+
+uv pip install chromadb-admin
+# ChromaDB server
+uv run chroma run --path ./storage/chroma --port 8000
+curl http://localhost:8000/api/v2/tenants/default_tenant/databases/default_database/collections
+
+# Fastapi
+uv run uvicorn app.main:app --reload --port 8001
+
+# ChromaDB Admin UI
+uv run chromadb-admin --chromadb-url http://localhost:8000 --port 3434
+
+# Architecture
+
+      ChromaDB Server
+            8000
+  Stores and serves your vectors
+      |               |
+ChromaDB Admin      FastAPI
+    3434              8001
+View database      RAG application

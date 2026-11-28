@@ -1,3 +1,6 @@
+import chromadb
 from app.store import VectorStore
 
-store = VectorStore()
+client = chromadb.PersistentClient(path="storage/chroma")
+store = VectorStore(client)
+

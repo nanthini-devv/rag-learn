@@ -12,3 +12,6 @@
 {"question": "How do I make sure a file gets closed automatically?", "expected": "with statement ensures"}
 {"question": "What is the capital of France?", "expected": null}
 {"question": "How do closures work in JavaScript?", "expected": null}
+{"question": "Which port does the Velnor admin console use?", "expected": "port 8742"}
+{"question": "Where was Project Velnor founded?", "expected": "Quillmere"}
+{"question": "What is the Velnor mascot?", "expected": "Tobble"}

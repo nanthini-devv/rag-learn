@@ -17,9 +17,8 @@ def upload_document(uploaded_file: UploadFile = File(...)):
     if Path(file_path).suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail="Extension not allowed!")
 
-    existing_files = {chunk["filename"] for chunk in store.chunks}
-    if file_path in existing_files:
-        raise HTTPException(status_code=409, detail="File already exists!")
+    if store.has_file(file_path):
+        raise HTTPException(status_code=409, detail="File already exists")
 
     content = uploaded_file.file.read()
 
