@@ -84,3 +84,18 @@ This allows your application to distinguish Ollama failures from other programmi
 APIRouter allows us to define endpoints separately from main.py and register them later using app.include_router().
 
 response model defines the exact structure, data types, and fields that an API endpoint sends back to the client. 
+
+# pypdf
+pypdf is a Python library for reading and extracting PDF content.
+
+Path - Get the file extension
+io	- Convert bytes into a file-like object
+PdfReader	- Read PDF files
+PdfReadError - Handle PDF reading errors
+
+io.BytesIO – converts the PDF bytes into a file-like object.
+
+PdfReader – reads the PDF content.
+
+**Note**
+extract_text() may return None when no text is extracted, whereas decode() either returns a string or raises an exception. That's why PDF extraction needs to account for None, but TXT decoding doesn't.

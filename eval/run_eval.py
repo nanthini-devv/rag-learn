@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from app.embeddings import embed
-from app.ingest import chunk_text, create_chunks, load_text
+from app.ingest import ALLOWED_EXTENSIONS, chunk_text, create_chunks, extract_pages
 from app.retriever import retrieve
 from app.store import VectorStore
 
@@ -31,13 +31,17 @@ def load_questions(path: Path) -> list[dict]:
 
 
 def build_store(chunk_size: int, overlap: int) -> VectorStore:
-    """Same steps as POST /documents, for every .txt/.md file in data/."""
+    """Same steps as POST /documents, for every .txt/.md/.pdf file in data/."""
     store = VectorStore()
     for path in sorted(DATA_DIR.iterdir()):
-        if path.suffix.lower() not in {".txt", ".md"}:
+        if path.suffix.lower() not in ALLOWED_EXTENSIONS:
             continue
-        texts = chunk_text(load_text(str(path)), chunk_size=chunk_size, overlap=overlap)
-        store.add(create_chunks(texts, path.name), embed(texts))
+        all_texts, all_chunks = [], []
+        for page, text in extract_pages(path.name, path.read_bytes()):
+            texts = chunk_text(text, chunk_size=chunk_size, overlap=overlap)
+            all_texts.extend(texts)
+            all_chunks.extend(create_chunks(texts, path.name, page))
+        store.add(all_chunks, embed(all_texts))
     return store
 
 

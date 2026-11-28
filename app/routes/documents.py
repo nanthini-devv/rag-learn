@@ -2,12 +2,10 @@ from fastapi import APIRouter, UploadFile, File, HTTPException
 from pathlib import Path
 
 from app.dependencies import store
-from app.ingest import chunk_text, create_chunks
+from app.ingest import chunk_text, create_chunks, extract_pages, ExtractionError, ALLOWED_EXTENSIONS
 from app.embeddings import embed
 
 router = APIRouter()
-
-ALLOWED_EXTENSION = {".md", ".txt"}
 
 @router.post("/documents")
 def upload_document(uploaded_file: UploadFile = File(...)):
@@ -15,7 +13,7 @@ def upload_document(uploaded_file: UploadFile = File(...)):
     if not file_path:
         raise HTTPException(status_code=404, detail="File not found!")
 
-    if Path(file_path).suffix.lower() not in ALLOWED_EXTENSION:
+    if Path(file_path).suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail="Extension not allowed!")
 
     existing_files = {chunk["filename"] for chunk in store.chunks}
@@ -25,19 +23,24 @@ def upload_document(uploaded_file: UploadFile = File(...)):
     content = uploaded_file.file.read()
 
     try:
-        text = content.decode("utf-8")
-    except UnicodeDecodeError:
-        raise HTTPException(status_code=400, detail="Invalid file content!")
+        pages = extract_pages(file_path, content)
+    except ExtractionError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
-    if not text.strip():
-        raise HTTPException(status_code=400, detail="File is empty!")
+    all_texts = []
+    all_chunks = []
+    for page in pages:
+        page_num, text = page
+        text_chunks = chunk_text(text)
+        chunks = create_chunks(text_chunks, file_path, page_num)
+        all_texts.extend(text_chunks)
+        all_chunks.extend(chunks)
 
-    text_chunks = chunk_text(text) # List of strings
-    chunks = create_chunks(text_chunks, file_path) # List of dictionaries with IDs, filenames and text
-    vectors = embed(text_chunks)
-    store.add(chunks, vectors)
+    vectors = embed(all_texts)
+    store.add(all_chunks, vectors)
     return {
         "filename": file_path, 
-        "chunks_added": len(chunks),
-        "first_chunk_id": chunks[0]["id"] if chunks else None
+        "chunks_added": len(all_chunks),
+        "first_chunk_id": all_chunks[0]["id"] if all_chunks else None,
+        "pages_processed": len(pages)
     }

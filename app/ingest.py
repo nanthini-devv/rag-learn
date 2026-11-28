@@ -1,3 +1,14 @@
+from pathlib import Path
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
+import io
+
+ALLOWED_EXTENSIONS = {'.md', '.txt', '.pdf'}
+
+class ExtractionError(ValueError):
+    pass
+
+# Uses in phase 1 only for python terminal
 def load_text(path: str) -> str:
     with open(path, "r", encoding="utf-8") as file:
         content = file.read()
@@ -19,9 +30,58 @@ def chunk_text(text: str, chunk_size: int =40, overlap: int =8) -> list[str]:
             break
     return chunks
 
-def create_chunks(chunks: list[str], filename: str) -> list[dict]:
+def create_chunks(chunks: list[str], filename: str, page: int|None = None) -> list[dict]:
     result = []
     for idx, chunk in enumerate(chunks):
-        chunk_dict = {"id": f"{filename}:{idx}", "filename": filename, "text": chunk}
+        if page is not None:
+            chunk_dict = {"id": f"{filename}:p{page}:{idx}", "filename": filename, "text": chunk, "page": page}
+        else:
+            chunk_dict = {"id": f"{filename}:{idx}", "filename": filename, "text": chunk, "page": page}
         result.append(chunk_dict)
+    return result
+
+def extract_pages(filename: str, content: bytes) -> list[tuple[int | None, str]]:
+    suffix = Path(filename).suffix.lower()
+
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise ExtractionError("Extension not allowed!")
+
+    if suffix == ".pdf":
+        # Create PdfReader
+        try:
+            pdf_file = io.BytesIO(content)
+            reader = PdfReader(pdf_file)
+
+            # Check encryption
+            if reader.is_encrypted:
+                raise ExtractionError("Cannot access protected files.")
+
+            # Initialize result
+            result = []
+
+            # Extract text from each page
+            for idx, page in enumerate(reader.pages, start=1):
+                text = page.extract_text()
+                if not text or not text.strip():
+                    continue
+                text = text.strip()
+                # Append extracted text
+                result.append((idx, text))
+
+        except PdfReadError as e:
+            raise ExtractionError("Could not read PDF (corrupt or unsupported)") from e
+            
+        if not result:
+            raise ExtractionError("pdf has no content")
+
+    else:
+        try:
+            text = content.decode("utf-8").strip()
+        except UnicodeDecodeError as e:
+            raise ExtractionError("txt corrupted") from e
+
+        if not text:
+            raise ExtractionError("txt has no content")
+        result = [(None, text)]
+
     return result

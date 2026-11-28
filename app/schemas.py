@@ -9,6 +9,7 @@ class Source(BaseModel):
     filename: str
     text: str
     score: float
+    page: int | None = None
 
 class AskResponse(BaseModel):
     answer: str
