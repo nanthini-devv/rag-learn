@@ -26,6 +26,7 @@ QUESTIONS_FILE = Path(__file__).resolve().parent / "questions.jsonl"
 
 
 def load_questions(path: Path) -> list[dict]:
+    """Read the test questions from the JSONL file."""
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
 
@@ -54,6 +55,7 @@ def first_hit_rank(results: list[dict], expected: str) -> int | None:
 
 
 def evaluate(store: VectorStore, questions: list[dict], top_k: int) -> dict:
+    """Run every question and compute hit rate and MRR."""
     rows = []
     for q in questions:
         results = retrieve(q["question"], store, top_k=top_k)
@@ -74,6 +76,7 @@ def evaluate(store: VectorStore, questions: list[dict], top_k: int) -> dict:
 
 
 def main() -> None:
+    """Parse options, run the eval and print the report."""
     parser = argparse.ArgumentParser(description="Retrieval eval")
     parser.add_argument("--chunk-size", type=int, default=40)
     parser.add_argument("--overlap", type=int, default=8)

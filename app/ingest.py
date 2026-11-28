@@ -6,16 +6,18 @@ import io
 ALLOWED_EXTENSIONS = {'.md', '.txt', '.pdf'}
 
 class ExtractionError(ValueError):
+    """Raised when an upload can't be turned into text."""
     pass
 
-# Uses in phase 1 only for python terminal
 def load_text(path: str) -> str:
+    """Read a text file from disk (for testing in the Python shell)."""
     with open(path, "r", encoding="utf-8") as file:
         content = file.read()
     return content
 
 # chunk_size: int =150, overlap: int =30
 def chunk_text(text: str, chunk_size: int =40, overlap: int =8) -> list[str]:
+    """Split text into overlapping chunks of chunk_size words."""
     if chunk_size <= 0 or overlap < 0 or overlap >= chunk_size:
         raise ValueError("Invalid chunk_size or overlap")
 
@@ -31,6 +33,7 @@ def chunk_text(text: str, chunk_size: int =40, overlap: int =8) -> list[str]:
     return chunks
 
 def create_chunks(chunks: list[str], filename: str, page: int|None = None) -> list[dict]:
+    """Wrap each chunk with its ID, filename and page number."""
     result = []
     for idx, chunk in enumerate(chunks):
         if page is not None:
@@ -41,6 +44,7 @@ def create_chunks(chunks: list[str], filename: str, page: int|None = None) -> li
     return result
 
 def extract_pages(filename: str, content: bytes) -> list[tuple[int | None, str]]:
+    """Turn an uploaded file into a list of (page number, text) pairs."""
     suffix = Path(filename).suffix.lower()
 
     if suffix not in ALLOWED_EXTENSIONS:

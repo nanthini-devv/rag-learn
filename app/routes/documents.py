@@ -9,6 +9,7 @@ router = APIRouter()
 
 @router.post("/documents")
 def upload_document(uploaded_file: UploadFile = File(...)):
+    """Validate an upload, chunk and embed it, and add it to the store."""
     file_path = uploaded_file.filename
     if not file_path:
         raise HTTPException(status_code=404, detail="File not found!")

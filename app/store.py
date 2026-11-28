@@ -1,12 +1,16 @@
 import numpy as np
 
 class VectorStore():
+    """Keep chunks and their vectors in memory and search them."""
+    
     def __init__(self, dim: int = 384):
+        """Start with an empty store for vectors of size dim."""
         self.dim = dim
         self.chunks = []
         self.vectors = np.empty((0, dim), np.float32)
 
     def add(self, chunks:list[dict], vectors:np.ndarray):
+        """Save chunks with their matching vectors."""
         if vectors.ndim != 2:
             raise ValueError("Vectors must be a 2D numpy array")
 
@@ -20,6 +24,7 @@ class VectorStore():
         self.vectors = np.vstack([self.vectors, vectors])
 
     def search(self, query_vector: np.ndarray, top_k:int=5) -> list[dict]:
+        """Return the top_k chunks most similar to the query vector."""
         if top_k < 1:
             raise ValueError("top_k must be greater than or equal to 1")
         results = []

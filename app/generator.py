@@ -6,9 +6,11 @@ OLLAMA_URL = "http://localhost:11434/api/generate"
 TIMEOUT = 120
 
 class LLMUnavailableError(RuntimeError):
+    """Raised when Ollama can't be reached or returns an error."""
     pass
 
 def llm(prompt:str) -> str:
+    """Send a prompt to the local Ollama model and return its reply."""
     payload = {"model": LLM_MODEL, 
         "prompt": prompt, 
         "stream": False, 
@@ -24,6 +26,7 @@ def llm(prompt:str) -> str:
         raise LLMUnavailableError("Ollama is unavailable") from e
 
 def build_prompt(question:str, chunks:list[dict]) -> str:
+    """Combine the rules, numbered chunks and question into one prompt."""
     rules = textwrap.dedent(""" 
         You are a helpful assistant that answers questions using ONLY the context below.
         Rules:
@@ -45,6 +48,7 @@ def build_prompt(question:str, chunks:list[dict]) -> str:
     return prompt
 
 def answer(question:str, chunks:list[dict]) -> dict:
+    """Generate an answer from the chunks, or "I don't know" if there are none."""
     if not chunks:
         return {"answer": "I don't know", "sources": []}
     prompt = build_prompt(question, chunks)

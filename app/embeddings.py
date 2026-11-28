@@ -8,6 +8,7 @@ model = SentenceTransformer(MODEL_NAME)
 logger = logging.getLogger(__name__)
 
 def embed(texts: list[str]) -> np.ndarray:
+    """Turn a list of texts into normalized vectors (one row per text)."""
     if isinstance(texts, str):
         raise TypeError("Expected a list of strings, but received a string.")
 
