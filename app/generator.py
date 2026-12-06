@@ -1,9 +1,11 @@
 import httpx
 import textwrap
+import os
 
 LLM_MODEL = "qwen2.5:3b"
-OLLAMA_URL = "http://localhost:11434/api/generate"
-TIMEOUT = 120
+ollama_host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_URL = f"{ollama_host}/api/generate"
+OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "120"))
 
 class LLMUnavailableError(RuntimeError):
     """Raised when Ollama can't be reached or returns an error."""
@@ -18,7 +20,7 @@ def llm(prompt:str) -> str:
             "temperature": 0
         }}
     try:
-        response = httpx.post(OLLAMA_URL, json=payload, timeout=TIMEOUT)
+        response = httpx.post(OLLAMA_URL, json=payload, timeout=OLLAMA_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         return data["response"]

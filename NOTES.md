@@ -167,3 +167,31 @@ Requirement                                        Recommended
 Simple local project, one process                PersistentClient
 Admin UI, multiple app workers, Docker or prod   HttpClient (client/server)
 Tests and the eval                               EphemeralClient (in memory, thrown away)
+
+# Docker
+
+1. .dockerignore – tells Docker what to exclude during the build.
+2. Dockerfile – contains instructions for building your application image.
+
+The . (dot) at the beginning of .dockerignore indicates that it is a hidden file.
+It's a filesystem naming convention.
+
+# steps
+1. create .dockerignore
+
+# starts building the image, names your image rag-api
+docker build -t rag-api .  
+
+docker compose up ollama 
+
+# This downloads your ollama LLM into the Docker volume rag-learn_ollama_data
+docker compose exec ollama ollama pull qwen2.5:3b
+
+# Copies your existing collections and embeddings into Docker's persistent volume.
+docker run --rm \
+  -v rag-learn_chroma_data:/destination \
+  -v "$PWD/storage/chroma:/source:ro" \
+  alpine sh -c 'cp -a /source/. /destination/'
+
+# stop ollama
+brew services stop ollama

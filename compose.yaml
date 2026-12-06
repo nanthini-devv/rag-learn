@@ -1,0 +1,35 @@
+services:
+  ask-my-docs:
+    image: rag-api:latest
+    container_name: rag-api-container
+    ports:
+      - "8001:8001"
+    # to rebuild your image when your Python code changes
+    build: .
+    # to pass env var into your FastAPI container
+    environment:
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_TIMEOUT: "300"
+    depends_on:
+      - chroma
+      - ollama
+
+  chroma:
+    image: chromadb/chroma:1.5.9
+    container_name: chroma-store
+    volumes:
+      - chroma_data:/data
+
+  ollama:
+    image: ollama/ollama
+    container_name: ollama-llm
+    # /root/.ollama is the directory inside the Ollama container
+    # Ollama stores downloaded models in that directory
+    volumes: 
+      - ollama_data:/root/.ollama
+
+volumes:
+  chroma_data:
+  ollama_data:
