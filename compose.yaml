@@ -1,33 +1,36 @@
 services:
-  ask-my-docs:
+  api:
     image: rag-api:latest
-    container_name: rag-api-container
-    ports:
-      - "8001:8001"
     # to rebuild your image when your Python code changes
     build: .
+    ports:
+      - "8001:8001"
     # to pass env var into your FastAPI container
     environment:
       CHROMA_HOST: chroma
       CHROMA_PORT: "8000"
-      OLLAMA_HOST: http://ollama:11434
+      # Defaults to the ollama service below. To use Ollama running on your Mac instead:
+      #   OLLAMA_HOST=http://host.docker.internal:11434 docker compose up api chroma
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://ollama:11434}
       OLLAMA_TIMEOUT: "300"
+      # The embedding model is baked into the image, so never download it at runtime
+      HF_HUB_OFFLINE: "1"
     depends_on:
       - chroma
-      - ollama
+    # depends_on only waits for Chroma's container to start, not for it to accept connections.
+    # If the app starts first and fails to connect, Docker restarts it until Chroma is ready.
+    restart: on-failure
 
   chroma:
     image: chromadb/chroma:1.5.9
-    container_name: chroma-store
     volumes:
       - chroma_data:/data
 
   ollama:
-    image: ollama/ollama
-    container_name: ollama-llm
+    image: ollama/ollama:0.40.21
     # /root/.ollama is the directory inside the Ollama container
     # Ollama stores downloaded models in that directory
-    volumes: 
+    volumes:
       - ollama_data:/root/.ollama
 
 volumes:
