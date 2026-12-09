@@ -3,8 +3,8 @@ import textwrap
 import os
 
 LLM_MODEL = "qwen2.5:3b"
-ollama_host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
-OLLAMA_URL = f"{ollama_host}/api/generate"
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_URL = f"{OLLAMA_HOST}/api/generate"
 OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "120"))
 
 class LLMUnavailableError(RuntimeError):

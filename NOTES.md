@@ -195,3 +195,10 @@ docker run --rm \
 
 # stop ollama
 brew services stop ollama
+
+# Install LangChain packages
+uv add langchain-core langchain-ollama
+
+ChatOllama - LangChain's chat-model integration for Ollama
+
+HTTPX supports both synchronous and asynchronous requests, whereas Requests primarily supports synchronous requests.
