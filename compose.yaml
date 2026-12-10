@@ -30,6 +30,8 @@ services:
     image: ollama/ollama:0.40.21
     # /root/.ollama is the directory inside the Ollama container
     # Ollama stores downloaded models in that directory
+    ports:
+      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
 

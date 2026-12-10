@@ -49,7 +49,7 @@ def ask(context: str, question: str) -> str:
 
 if __name__ == "__main__":
     from langchain_core.globals import set_debug
-    set_debug(True)
+    # set_debug(True)
 
     # result = llm.invoke("Say hi") # result is an AIMessage, not a normal Python string
 
