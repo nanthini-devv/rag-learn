@@ -195,3 +195,23 @@ docker run --rm \
 
 # stop ollama
 brew services stop ollama
+
+# Install LangChain packages
+uv add langchain-core langchain-ollama
+
+ChatOllama - LangChain's chat-model integration for Ollama
+
+# HTTPX
+HTTPX supports both synchronous and asynchronous requests, whereas Requests primarily supports synchronous requests.
+
+# Blob
+A Blob is a LangChain object. Blob is simply a container that holds your file's actual data and information about its source.
+
+# Why a Blob is needed
+The parser only accepts a Blob. PyPDFParser.lazy_parse(blob) takes a Blob and nothing else.
+You can't pass it bytes or a path.
+
+upload → bytes → Blob → PyPDFParser → list[Document]
+
+# To extract text from Word documents.
+pip install python-docx

@@ -23,6 +23,8 @@ services:
 
   chroma:
     image: chromadb/chroma:1.5.9
+    ports:
+      - "8000:8000"
     volumes:
       - chroma_data:/data
 
@@ -30,6 +32,8 @@ services:
     image: ollama/ollama:0.40.21
     # /root/.ollama is the directory inside the Ollama container
     # Ollama stores downloaded models in that directory
+    ports:
+      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
 
