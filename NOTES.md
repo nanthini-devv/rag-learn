@@ -215,3 +215,8 @@ upload → bytes → Blob → PyPDFParser → list[Document]
 
 # To extract text from Word documents.
 pip install python-docx
+
+# from transformers import AutoTokenizer
+AutoTokenizer from Hugging Face Transformers is used to convert text into tokens
+
+from_pretrained() is a method provided by Hugging Face Transformers that loads a tokenizer that was already trained and saved for a particular model.
